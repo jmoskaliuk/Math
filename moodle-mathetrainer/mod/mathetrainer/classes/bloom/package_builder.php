@@ -105,16 +105,17 @@ final class package_builder {
 
             if (!empty($exercise['payload']['numberline'])) {
                 $key = 'numberline-' . $n;
+                $alt = numberline_svg::describe($exercise['payload']['numberline'], $this->str);
                 $assets[$key] = [
                     'type' => 'image/svg+xml',
                     // Fixed colour instead of currentColor: the image must look the same in every Bloom design.
                     'content' => str_replace(
                         'currentColor',
                         '#1f2937',
-                        numberline_svg::render($exercise['payload']['numberline'], $this->s('numberline_alt'))
+                        numberline_svg::render($exercise['payload']['numberline'], $alt)
                     ),
                 ];
-                $slide['image'] = ['media' => 'asset:' . $key, 'alt' => $this->s('numberline_alt')];
+                $slide['image'] = ['media' => 'asset:' . $key, 'alt' => $alt];
             }
             $slide['bloom'] = self::TAXONOMY[$templateid] ?? 'anwenden';
             $slide['chapter'] = $this->s('template_' . $templateid);

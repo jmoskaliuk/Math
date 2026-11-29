@@ -21,6 +21,7 @@ $count = optional_param('count', 10, PARAM_INT);
 $style = optional_param('style', package_builder::STYLE_MIXED, PARAM_ALPHA);
 $seed = optional_param('seed', 0, PARAM_INT);
 $download = optional_param('download', 0, PARAM_BOOL);
+$format = optional_param('format', 'project', PARAM_ALPHA);
 
 $cm = get_coursemodule_from_id('mathetrainer', $id, 0, false, MUST_EXIST);
 $course = get_course($cm->course);
@@ -55,16 +56,22 @@ if ($download) {
         $meta['competency'] = $instance->competencyid;
     }
     $package = $builder->build($templates, $count, $seed ?: random_int(1, 999999), $style, $meta);
-    $filename = clean_filename(format_string($instance->name)) . '-bloom.json';
-    send_file(
-        json_encode($package, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-        $filename,
-        0,
-        0,
-        true,
-        true,
-        'application/json'
-    );
+    $basename = clean_filename(format_string($instance->name));
+    if ($format === 'json') {
+        send_file(
+            json_encode($package, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            $basename . '-bloom.json',
+            0,
+            0,
+            true,
+            true,
+            'application/json'
+        );
+    }
+    // Default: Bloom project file, imported in Bloom with "Projekt importieren".
+    $zip = make_request_directory() . '/bloom-projekt.zip';
+    \mod_mathetrainer\bloom\project_file::write($package, $zip);
+    send_file($zip, $basename . '.bloom.zip', 0, 0, false, true, 'application/zip');
 }
 
 echo $OUTPUT->header();
@@ -90,6 +97,15 @@ echo html_writer::label(get_string('bloomstyle', 'mathetrainer'), 'mathetrainer_
 echo html_writer::select($styles, 'style', $style, false, ['id' => 'mathetrainer_style', 'class' => 'custom-select']);
 echo html_writer::end_div();
 
+$formats = [
+    'project' => get_string('bloomformat_project', 'mathetrainer'),
+    'json' => get_string('bloomformat_json', 'mathetrainer'),
+];
+echo html_writer::start_div('mb-2');
+echo html_writer::label(get_string('bloomformat', 'mathetrainer'), 'mathetrainer_format', true, ['class' => 'mr-2 me-2']);
+echo html_writer::select($formats, 'format', 'project', false, ['id' => 'mathetrainer_format', 'class' => 'custom-select']);
+echo html_writer::end_div();
+
 echo html_writer::start_div('mb-3');
 echo html_writer::label(get_string('bloomseed', 'mathetrainer'), 'mathetrainer_seed', true, ['class' => 'mr-2 me-2']);
 echo html_writer::empty_tag('input', ['type' => 'number', 'name' => 'seed', 'id' => 'mathetrainer_seed',
@@ -101,5 +117,6 @@ echo html_writer::empty_tag('input', ['type' => 'submit', 'class' => 'btn btn-pr
     'value' => get_string('bloomdownload', 'mathetrainer')]);
 echo html_writer::end_tag('form');
 
+echo $OUTPUT->notification(get_string('bloomimporthelp', 'mathetrainer'), 'info', false);
 echo $OUTPUT->notification(get_string('bloomprivacy', 'mathetrainer'), 'info', false);
 echo $OUTPUT->footer();

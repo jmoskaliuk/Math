@@ -25,6 +25,7 @@ require_once($CFG->libdir . '/clilib.php');
     'title' => '',
     'lang' => 'de',
     'output' => '',
+    'format' => 'project',
 ], [
     'h' => 'help',
     'o' => 'output',
@@ -42,9 +43,10 @@ if ($options['help'] || ($options['templates'] === '' && $options['topic'] === '
     echo "  --style=mixed     input | mc | mixed\n";
     echo "  --title=TEXT      Project title\n";
     echo "  --lang=de         Language of the texts\n";
-    echo "  -o, --output=FILE Write to file instead of stdout\n\n";
+    echo "  --format=project  project: Bloom project file (ZIP, import in Bloom); json: package as JSON\n";
+    echo "  -o, --output=FILE Output file (required for project, stdout for json)\n\n";
     echo "Example:\n";
-    echo "  php mod/mathetrainer/cli/bloom_package.php --topic='Brüche' --grade=6 --count=10 -o=brueche.json\n";
+    echo "  php mod/mathetrainer/cli/bloom_package.php --topic='Brüche' --grade=6 --count=10 -o=brueche.bloom.zip\n";
     exit(0);
 }
 
@@ -79,6 +81,15 @@ $package = $builder->build(
     $options['style'],
     $meta
 );
+
+if ($options['format'] === 'project') {
+    if ($options['output'] === '') {
+        cli_error('--output is required for a Bloom project file.');
+    }
+    \mod_mathetrainer\bloom\project_file::write($package, $options['output']);
+    cli_writeln('Bloom project file with ' . count($package['slides']) . ' slides written to ' . $options['output']);
+    exit(0);
+}
 
 $json = json_encode($package, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 if ($options['output'] !== '') {

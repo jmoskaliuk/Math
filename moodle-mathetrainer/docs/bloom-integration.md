@@ -1,177 +1,107 @@
 # Konzept: Mathetrainer × Bloom
 
-Stand: November 2026 · Status: Paket-Generator fertig, Pilot in Bloom angelegt (Weg A)
+Stand: 29.11.2026 · Status: Weg über die Bloom-Projektdatei fertig und geprüft, Pilot in Bloom angelegt.
 
 ## Idee in einem Satz
 
-Der **Mathetrainer erzeugt** fachlich geprüfte Aufgaben mit Fehlerdiagnose, **Bloom macht daraus
-Lernpakete**, die Lehrkräfte ohne Programmierung anpassen, und **Moodle liefert sie aus** und
-sammelt die Ergebnisse.
+Der **Mathetrainer erzeugt** Aufgaben mit Fehlerdiagnose, **Bloom macht daraus Lernpakete**, die
+Lehrkräfte ohne Programmierung anpassen, **Moodle liefert sie aus**, und die Ergebnisse sollen in die
+Auswertung des Mathetrainers zurückfließen.
 
 ## Wer macht was
 
-| | Mathetrainer (dieses Repo) | Bloom | Moodle |
-|---|---|---|---|
-| Aufgabe | Aufgaben erzeugen, Lösung und typische Fehler berechnen, Lehrplanbezug | Didaktische Hülle: Einstieg, Erklärungen, Reihenfolge, Gestaltung, Prüfen und Freigabe | Auslieferung an Klassen, Noten, Berichte |
-| Wer arbeitet damit | Fachdidaktik / Entwicklung (Generatoren), Lehrkraft (Auswahl) | Lehrkraft, Fachschaft, Mediengestaltung | Lernende, Lehrkraft |
-| Stärke | Unbegrenzt viele korrekte Varianten, Fehlerdiagnose, KMK-/Länderbezug | Schnelles Anpassen im Editor, Versionen, Vorlagen, Export (SCORM, HTML, Moodle-XML, GIFT) | Kursorganisation, Gradebook |
+| | Aufgabe | Wer arbeitet damit |
+|---|---|---|
+| **Mathetrainer** (dieses Repo, Moodle-Plugin) | Aufgaben erzeugen (unbegrenzt viele korrekte Varianten), typische Fehler berechnen, Lehrplanbezug (KMK/Länder), adaptives Üben als Moodle-Aktivität, Auswertung | Fachdidaktik (Generatoren), Lehrkraft |
+| **Bloom** (Autorenwerkzeug) | Didaktische Hülle: Einstieg, Erklärungen, Reihenfolge, Gestaltung, Prüfen; Export nach Moodle | Lehrkraft, Fachschaft, Mediengestaltung |
+| **Moodle** | Auslieferung an Klassen, Tests, Gradebook | Lernende, Lehrkraft |
 
-Der Mathetrainer bleibt als Moodle-Aktivität bestehen (adaptives Üben mit immer neuen Zahlen).
-Bloom-Pakete sind die **kuratierte, gestaltete** Variante: feste Aufgabenfolge mit Erklärungen, die
-eine Lehrkraft für ihre Klasse zusammenstellt.
-
-## Was Bloom heute schon kann (geprüft über die Bloom-Schnittstelle)
-
-- Projekte (Lerneinheiten) mit **Konzept**: Zielgruppe, Lernziele mit Taxonomiestufe, Kernaussagen,
-  Tonfall, Anrede (du/Sie)
-- 17 Folientypen, für Mathe relevant:
-  - `mc`: Multiple Choice mit **Rückmeldung pro Antwortoption**
-  - `input` (Modus `short`): Kurzantwort mit **Liste akzeptierter Antworten**
-  - `cloze`: Lückentext, `sequence` / `order`: Reihenfolge, `selfcheck`: Selbsteinschätzung
-  - `info`: Erklärungen mit Kacheln, Tipps, Merksatz; `video`; `result`: Gesamtergebnis
-- Bilder an Folien (Upload), Vorlesestimme (Narration)
-- Versionen („Über MCP geändert“ ist im Editor rückgängig zu machen), Status Entwurf → Review → Freigegeben
-- Export: **SCORM 1.2/2004**, HTML, Vorschau-Link, **Moodle-XML und GIFT** (Fragen für die Moodle-Fragensammlung)
-- In der Organisation gibt es bereits Mathe-Projekte („Bruchrechnen Basics“, „Bruchrechnen 2/3“) –
-  das Muster Info → Aufgaben → Ergebnis passt genau zu dem, was der Generator erzeugt.
+Der Mathetrainer bleibt als Moodle-Aktivität bestehen (Üben mit immer neuen Zahlen). Bloom-Pakete sind
+die **gestaltete** Variante: eine feste Aufgabenfolge mit Erklärungen, die eine Lehrkraft für ihre
+Klasse zusammenstellt.
 
 ## Der Kern: Fehlvorstellungen werden zu Distraktoren
 
-Jede Mathetrainer-Aufgabe kennt nicht nur die richtige Lösung, sondern auch die **typischen falschen
-Ergebnisse** und warum sie entstehen. Bloom-Multiple-Choice kann pro Antwortoption eine Rückmeldung
-geben. Zusammen ergibt das Aufgaben, bei denen jede falsche Antwort eine **gezielte Erklärung** auslöst:
+Jede Mathetrainer-Aufgabe kennt die typischen falschen Ergebnisse und warum sie entstehen. Bloom-
+Multiple-Choice gibt pro Antwortoption eine Rückmeldung. Zusammen ergibt das Aufgaben, bei denen jede
+falsche Antwort eine gezielte Erklärung auslöst:
 
-> **Berechne 1/3 + 1/4**
-> - 7/12 ✔ „Richtig!“
-> - 2/7 ✘ „Du hast Zähler und Nenner einzeln addiert. Bringe die Brüche zuerst auf einen gemeinsamen Nenner.“
-> - −7/12 ✘ „Der Betrag stimmt, aber das Vorzeichen ist falsch.“
+> **Berechne 7/10 + (−6/5)**
+> - −1/2 ✔ „Richtig!“
+> - 1/15 ✘ „Du hast Zähler und Nenner einzeln addiert. Bringe die Brüche zuerst auf einen gemeinsamen Nenner.“
+> - 1/2 ✘ „Der Betrag stimmt, aber das Vorzeichen ist falsch.“
 
-Das ist didaktisch deutlich stärker als zufällige Distraktoren und kostet die Lehrkraft keine Arbeit.
-
-### Abbildung Aufgabentyp → Bloom-Folie
-
-| Mathetrainer | Bloom-Folie | Details |
-|---|---|---|
-| Zahlenaufgabe (`numeric`) | `input` (short) **oder** `mc` | Input: alle Schreibweisen der Lösung als akzeptierte Antworten (−3/4, -3/4, −0,75 …). MC: Lösung + bis zu 3 Fehlvorstellungen mit Erklärung |
-| Auswahlaufgabe (`choice`, z. B. Brüche vergleichen) | `mc` | <, =, > mit Fehlerrückmeldung je Zeichen |
-| Zahlenstrahl | wie oben + **Bild** | Zahlenstrahl als SVG im Paket (`assets`), wird in Bloom als Bild hochgeladen |
-| Umwandeln Bruch ↔ Dezimalzahl | `input` / `mc` | Nur die geforderte Schreibweise wird akzeptiert |
-| Paket-Anfang | `info` | Was geübt wird, Merksatz je Aufgabentyp, Tipp |
-| Paket-Ende | `result` | Ergebnis aus allen bewerteten Folien |
-| Lehrplanbezug | Konzept | Lernziele je Aufgabentyp mit Taxonomiestufe (verstehen / anwenden / analysieren), Kernaussagen, Kompetenz-ID als Notiz |
-
-## Ablauf für Lehrkräfte
+## Die Kette und ihr Stand
 
 ```
- Mathetrainer (Moodle)              Bloom                              Moodle-Kurs
- ─────────────────────              ─────                              ───────────
- 1. Kompetenz / Thema, Klasse,
-    AFB wählen
- 2. „Bloom-Paket erzeugen“  ──────▶ 3. Neues Projekt (Entwurf) mit
-                                       Konzept, Einstieg, Aufgaben,
-                                       Ergebnis
-                                    4. Lehrkraft passt an:
-                                       Texte, Erklärfolie, Video,
-                                       Aufgaben tauschen/löschen,
-                                       Reihenfolge, Gestaltung
-                                    5. Prüfen → Freigeben
-                                    6. Export SCORM ───────────────▶ 7. SCORM-Aktivität:
-                                       (oder Moodle-XML ──────────▶    Note ins Gradebook
-                                        in die Fragensammlung)        (oder Test mit Fragen)
+ Mathetrainer ──(1)──▶ Bloom ──(2)──▶ Moodle ──(3)──▶ Mathetrainer-Bericht
+ erzeugt Paket         Lehrkraft       Test / SCORM      Fehleranalyse,
+ (Projektdatei)        passt an        Ergebnisse        Lernstand je Kompetenz
 ```
 
-Varianten für Parallelklassen oder Nachschreiber: gleiches Paket mit anderem `seed` erzeugen –
-identische Struktur, andere Zahlen.
+| Strecke | Stand |
+|---|---|
+| **(1) Mathetrainer → Bloom** | ✅ Mathetrainer erzeugt eine **Bloom-Projektdatei**; die Lehrkraft öffnet sie in Bloom mit „Projekt importieren“ |
+| **(2) Bloom → Moodle** | ✅ Bloom exportiert **Moodle-XML** (Fragen für einen Test, mit Rückmeldung pro Antwort) oder **SCORM** (ganze Lerneinheit) |
+| **(3) Ergebnisse → Mathetrainer** | ⏳ braucht eine Kennung an den exportierten Fragen (siehe unten) |
 
-## Integrationswege
+### (1) Bloom-Projektdatei
 
-| Weg | Wie | Heute möglich? | Aufwand |
-|---|---|---|---|
-| **A. Über Claude und die Bloom-Schnittstelle (MCP)** | Paket erzeugen (CLI oder Moodle), Claude legt das Projekt in Bloom an (`create_project`, `create_slides`, `upload_image`) | **Ja** – Generator ist fertig, Bloom-Werkzeuge sind verfügbar | gering |
-| B. Datei-Import in Bloom | Lehrkraft lädt die JSON-Datei in Bloom hoch | Nein – Bloom bräuchte einen Import für dieses Format | mittel (Bloom-Seite) |
-| C. Direkt aus Moodle | Button im Mathetrainer ruft eine Bloom-API auf (Organisation + Token in den Plugin-Einstellungen) | Nein – braucht eine Bloom-API für Server-zu-Server mit Anmeldung | mittel (beide Seiten) |
-
-**Empfehlung:** Mit **A** einen Pilot machen (2–3 Pakete, eine Fachschaft), daraus die Anforderungen
-an **C** ableiten. B ist ein guter Zwischenschritt, falls Bloom ohnehin einen Projekt-Import bekommt.
-
-## Was im Repo schon umgesetzt ist
-
-- `mod/mathetrainer/classes/bloom/package_builder.php` – erzeugt das Paket (Konzept, Folien, Assets)
-  im Folienschema von Bloom; deterministisch über `seed`
-- `mod/mathetrainer/cli/bloom_package.php` – Paket als JSON erzeugen:
+- Erzeugt von `classes/bloom/project_file.php` aus dem Paket von `classes/bloom/package_builder.php`.
+- In der Aktivität: Seite „Bloom-Lernpaket“, Format „Bloom-Projektdatei“ (Vorgabe); per CLI:
   ```
-  php mod/mathetrainer/cli/bloom_package.php --topic='Brüche' --grade=6 --count=10 --style=mixed -o=brueche.json
+  php mod/mathetrainer/cli/bloom_package.php --topic='Brüche' --grade=6 --count=10 -o=brueche.bloom.zip
   ```
-- In der Moodle-Aktivität: Lehrkräfte können das Paket zur aktuellen Aktivität herunterladen
-  (Thema, Klasse, AFB und Kompetenz werden übernommen)
-- Tests: jede Folie lösbar, genau eine richtige Option, keine doppelten Optionen, Distraktoren mit
-  Fehlererklärung, akzeptierte Schreibweisen korrekt
+- Geprüft durch Import in Bloom: Datei wird angenommen, Bloom's „Prüfen“ ohne Befund, alle Grafiken
+  übernommen. Dabei gefunden und behoben: Wiederholte sich ein Zahlenstrahl in einem Paket, teilten sich
+  zwei Bilder eine Datei.
+- Jede Folie hat Kennungen, Eingabefolien einen Namen, Folien sind Lernzielen und Kernaussagen
+  zugeordnet; Zahlenstrahle haben **beschreibende Alternativtexte** (Einteilung, Beschriftung, Lage des
+  Punkts), damit die Aufgaben auch mit Screenreader lösbar sind – in Bloom und in der Aktivität.
 
-### Paketformat (`mathetrainer-bloom-package`, Version 1)
+### (2) Bloom → Moodle
 
-```json
-{
-  "format": "mathetrainer-bloom-package",
-  "version": 1,
-  "project": { "title": "…", "description": "…" },
-  "concept": { "audience": {…}, "goals": [{ "id": "L1", "text": "…", "bloom": "anwenden" }], "keyPoints": […], "address": "du" },
-  "slides": [ { "type": "info", … }, { "type": "mc", "options": [{ "text": "7/12", "correct": true, "feedback": "…" }], "mathetrainer": { "templateid": "rational_addition", "seed": 123 } }, …, { "type": "result", … } ],
-  "assets": { "numberline-3": { "type": "image/svg+xml", "content": "<svg …>" } },
-  "source": { "generator": "mod_mathetrainer", "templates": […], "seed": 42, "style": "mixed", "items": […] }
-}
-```
+Bloom's Moodle-XML aus einem Mathetrainer-Paket wurde in einem Test-Moodle in die Fragensammlung
+importiert, als Test angelegt und mit typischen Fehlantworten durchgespielt:
 
-`slides` kann direkt an Bloom (`create_slides`) übergeben werden. Bilder: `image.media = "asset:<key>"`
-wird beim Anlegen durch die Kennung des hochgeladenen Bildes ersetzt.
+- Multiple Choice und Kurzantworten werden übernommen, Zahlenstrahle als eingebettete Grafik.
+- Wählt ein Schüler eine Fehlvorstellung, **speichert Moodle die gewählte Option und zeigt die passende
+  Erklärung**.
+- Bei Kurzantworten ist jede Schreibweise (−3/4, -3/4, −0,75) eine akzeptierte Antwort.
+
+Für Fehleranalyse ist **Moodle-XML** der richtige Weg (Moodle speichert jede Antwort). SCORM eignet sich
+für die gestaltete Lerneinheit mit Erklärfolien.
+
+### (3) Rückweg der Ergebnisse
+
+Moodle hat alle Daten (gewählte Option je Frage). Es fehlt die Zuordnung „diese Frage stammt aus
+Generator X mit Seed Y“. Jede Aufgabenfolie trägt dafür das Feld `mathetrainer: {templateid, seed}`;
+Bloom behält es, gibt es beim Export aber noch nicht weiter.
+
+Benötigt wird: Bloom schreibt bei Folien mit `mathetrainer` eine Kennung in die exportierte Frage, z. B.
+`<idnumber>mathetrainer:<templateid>:<seed></idnumber>`. Dann kann der Mathetrainer Moodle-Tests aus
+seinen Paketen finden, die Aufgabe samt Fehlerarten neu berechnen und jede Antwort einer Fehlerart
+zuordnen – auch wenn die Lehrkraft Texte angepasst hat. Bis dahin lässt sich die Fehlerart am
+Rückmeldetext erkennen, solange dieser nicht umgeschrieben wurde.
 
 ## Pilot (26.11.2026)
 
-Über Weg A (Bloom-Schnittstelle) wurden in der Organisation „eLeDia GmbH“ zwei Projekte angelegt, beide im Status
-Entwurf:
+In Bloom wurden zwei Pakete angelegt (Entwurf): „Brüche am Zahlenstrahl und vergleichen (Klasse 6)“
+(10 Folien) und „Rechnen mit negativen Zahlen (Klasse 7)“ (11 Folien), Bloom-Prüfung ohne Befund.
+Ergebnisse: Bloom behält das Feld `mathetrainer` an Folien und nimmt SVG-Grafiken an.
 
-| Projekt | Folien | Inhalt |
-|---|---|---|
-| Brüche am Zahlenstrahl und vergleichen (Klasse 6) | 10 | 4 × Bruch am Zahlenstrahl (Eingabe, mit Grafik), 4 × Brüche vergleichen (MC) |
-| Rechnen mit negativen Zahlen (Klasse 7) | 11 | je 3 × Zahlenstrahl, Rechnen mit rationalen Zahlen, Fehler finden (gemischt Eingabe/MC) |
+Noch offen: Anpassen durch eine Lehrkraft, Darstellung im Bloom-Player, Einsatz mit echten Schülern.
 
-Ergebnisse:
+## Offene Punkte
 
-- **Bloom-Prüfung: 0 Fehler, 0 Hinweise** (nach den unten genannten Korrekturen).
-- **Zusatzfelder bleiben erhalten**: `mathetrainer.templateid` und `seed` stehen nach dem Anlegen weiter an der
-  Folie. Damit ist „Variante neu würfeln“ technisch möglich (offene Frage 1 beantwortet).
-- **SVG-Grafiken** nimmt Bloom direkt an (offene Frage 6 beantwortet). `currentColor` wurde durch eine feste Farbe
-  ersetzt, damit die Grafik in jedem Bloom-Design gleich aussieht.
-- **Alternativtexte** der Zahlenstrahle beschreiben Einteilung, Beschriftung und Lage des Punkts, damit die Aufgabe
-  auch mit Screenreader lösbar ist.
-- Bloom verlangt eine Kennung (`name`) für jede Eingabefolie und prüft, ob alle Lernziele und Kernaussagen von
-  Folien abgedeckt werden. Beides erzeugt der Paket-Generator jetzt automatisch.
-
-Noch zu prüfen im Pilot: Darstellung im Bloom-Player, SCORM-Export in einen Moodle-Kurs, Rückmeldung von
-Lehrkräften zum Anpassen im Editor, Vergleich der Eingabe (z. B. ob „ 2/3“ mit Leerzeichen akzeptiert wird).
-
-## Offene Fragen und Entscheidungen
-
-1. **Statisch vs. dynamisch.** Ein Bloom-Paket hat feste Zahlen. Das ist für gestaltete Lerneinheiten
-   richtig; für „unendlich üben“ bleibt die Mathetrainer-Aktivität. Soll Bloom eine Folie „neu würfeln“
-   können? Dafür trägt jede Folie `mathetrainer.templateid` und `seed`; der Pilot zeigt, dass Bloom diese
-   Felder erhält.
-2. **Rückfluss der Fehlerdiagnosen.** Über SCORM kommt in Moodle nur die Gesamtnote sicher an. Damit
-   der Mathetrainer-Bericht auch Bloom-Pakete auswertet, müsste Bloom je Frage die gewählte Option in
-   die SCORM-Interaktionen schreiben (`cmi.interactions`). Der Mathetrainer könnte sie dann auslesen.
-   → Frage an Bloom: Was landet heute in den SCORM-Interaktionen?
-3. **Moodle-XML-Export als Alternative.** Bloom exportiert MC-Folien als Moodle-Fragen. Damit landen
-   die Aufgaben samt Fehler-Feedback in der Fragensammlung und können in Moodle-Tests genutzt werden.
-   Zu prüfen ist, ob das Feedback pro Option dabei erhalten bleibt.
-4. **Datenschutz.** Zu Bloom fließen nur Aufgaben und Texte, **keine Schülerdaten**. Ergebnisse bleiben
-   in Moodle. Das passt zu den Datenschutz-Grundsätzen des Projekts.
-5. **Tarif und Rechte.** Im Free-Tarif von Bloom sind höchstens 3 eigene Projekte möglich; Pakete
-   entstehen in der Organisation der Lehrkraft (Schreibrecht nötig).
-6. **Zahlenstrahl-Bilder.** Bloom nimmt SVG direkt an (im Pilot geprüft).
-
-## Nächste Schritte
-
-1. Pilot fortsetzen: die beiden angelegten Pakete von einer Lehrkraft anpassen lassen und als SCORM in
-   Moodle testen.
-2. Mit dem Bloom-Team klären: Zusatzfelder an Folien, SCORM-Interaktionen, API für Weg C.
-3. Danach: Button „In Bloom öffnen“ im Mathetrainer (Weg C) und Auswertung der Bloom-Ergebnisse im
+1. Kennung an exportierten Fragen in Bloom (siehe (3)); danach Auswertung von Moodle-Tests im
    Mathetrainer-Bericht.
+2. Bloom stellt keine Formeln dar. Für die heutigen Aufgabentypen reicht „3/4“; für Brüche in
+   Gleichungen, Potenzen oder Wurzeln wäre Formelsatz nötig.
+3. Datenschutz: Zu Bloom fließen nur Aufgaben und Texte, keine Schülerdaten. Ergebnisse bleiben in Moodle.
+
+## Paketformat (intern)
+
+`package_builder` erzeugt ein Zwischenformat (`mathetrainer-bloom-package`, Version 1: `project`,
+`concept`, `slides`, `assets`, `source`), aus dem `project_file` die Bloom-Projektdatei baut. Jede
+Aufgabenfolie trägt `mathetrainer: {templateid, seed}`.

@@ -21,7 +21,8 @@ final class bloom_package_builder_test extends \basic_testcase {
      * @return package_builder
      */
     private function builder(): package_builder {
-        return new package_builder(static fn(string $key, $a = null): string => $a === null ? $key : $key . ':' . $a);
+        return new package_builder(static fn(string $key, $a = null): string =>
+            $a === null ? $key : $key . ':' . (is_scalar($a) ? $a : json_encode($a)));
     }
 
     public function test_structure_and_determinism(): void {

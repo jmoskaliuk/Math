@@ -70,7 +70,13 @@ $renderprompt = static function (stdClass $item): string {
     $text = get_string($key, 'mathetrainer', s((string)($payload['expression'] ?? '')));
     if (!empty($payload['numberline']) && is_array($payload['numberline'])) {
         $text .= html_writer::div(
-            \mod_mathetrainer\local\numberline_svg::render($payload['numberline'], get_string('numberline_alt', 'mathetrainer')),
+            \mod_mathetrainer\local\numberline_svg::render(
+                $payload['numberline'],
+                \mod_mathetrainer\local\numberline_svg::describe(
+                    $payload['numberline'],
+                    static fn(string $key, $a = null): string => get_string($key, 'mathetrainer', $a)
+                )
+            ),
             'my-2'
         );
     }

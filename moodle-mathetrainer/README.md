@@ -44,8 +44,9 @@ im Browser, Gradebook, Bericht, Backup/Restore, Privacy API (64 PHPUnit-Tests), 
 - **Gradebook**: Punkte oder Skala, Bewertungsmethode bester/letzter/erster Durchgang oder Durchschnitt
 - **Bericht** für Lehrkräfte: je Lernende und Aufgabentyp, Klassenübersicht, typische Fehler,
   Empfehlungen, Gruppen, Download (CSV, Excel, ODS …)
-- **Bloom-Lernpakete**: aus den Aufgabentypen einer Aktivität ein Paket für Bloom erzeugen, typische
-  Fehler werden zu Multiple-Choice-Optionen mit Erklärung (siehe `docs/bloom-integration.md`)
+- **Bloom-Lernpakete**: aus den Aufgabentypen einer Aktivität eine **Bloom-Projektdatei** erzeugen, die
+  Lehrkräfte in Bloom mit „Projekt importieren“ öffnen; typische Fehler werden zu Multiple-Choice-Optionen
+  mit Erklärung (siehe `docs/bloom-integration.md`)
 - Lernstand je Kompetenz, Privacy API, Kurs-Reset, Backup/Restore
 
 Aufgabentypen (deterministisch, gleicher Seed = gleiche Aufgabe):
@@ -64,7 +65,7 @@ Aufgabentypen (deterministisch, gleicher Seed = gleiche Aufgabe):
 Noch offen:
 
 - Fachliche Prüfung der Packs (Kurzlabels, Klassenzuordnungen, Leitidee für Gleichungen)
-- Bloom-Pilot (Pakete in Bloom anlegen, als SCORM in Moodle nutzen)
+- Rückweg der Ergebnisse aus Bloom-Paketen (braucht eine Kennung im Moodle-XML-Export von Bloom)
 - Lizenz klären: Moodle verlangt für das Plugin-Verzeichnis GPL v3 (Repo ist MIT)
 - Keine produktive KI-Anbindung, kein Vollimport offizieller Lehrpläne
 

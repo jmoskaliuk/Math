@@ -96,4 +96,27 @@ final class numberline_svg {
             implode('', $parts)
         );
     }
+
+    /**
+     * Text description of a number line for screen readers: tick count, labels and the position
+     * of the marked point. It describes what sighted learners see, without the answer.
+     *
+     * @param array $line Number line data (divisions, labels, marked)
+     * @param callable $str Translator fn(string $key, mixed $a = null): string for mod_mathetrainer strings
+     * @return string
+     */
+    public static function describe(array $line, callable $str): string {
+        $labels = [];
+        foreach ($line['labels'] as $index => $text) {
+            $labels[] = (string)$str('numberline_label', (object)[
+                'index' => (int)$index,
+                'text' => str_replace(["\u{2212}", '-'], 'minus ', (string)$text),
+            ]);
+        }
+        return (string)$str('numberline_description', (object)[
+            'ticks' => (int)$line['divisions'] + 1,
+            'labels' => implode(', ', $labels),
+            'marked' => (int)$line['marked'],
+        ]);
+    }
 }
